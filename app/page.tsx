@@ -1,11 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { site } from "@/site.config";
 import { byUpdated, getSite } from "@/lib/content";
 import { href } from "@/lib/tree";
+import { pageMetadata, websiteLd } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
 import { FolderIcon } from "@/components/Icons";
 import { RelTime } from "@/components/RelTime";
 import { SocialLinks } from "@/components/SocialLinks";
 import { EmptyState } from "@/components/EmptyState";
+
+export const metadata: Metadata = pageMetadata({ description: site.description, path: "/" });
 
 export default async function Home() {
   const data = await getSite();
@@ -15,6 +20,7 @@ export default async function Home() {
   if (data.notes.length === 0) {
     return (
       <main id="content" className="main">
+        <JsonLd data={websiteLd} />
         <h1 className="page-title">Hi, I&apos;m {site.author}</h1>
         <p className="lead">
           This is where I keep my personal notes: things I learn and think about while building. Written for me first,
@@ -30,6 +36,7 @@ export default async function Home() {
 
   return (
     <main id="content" className="main">
+      <JsonLd data={websiteLd} />
       <h1 className="page-title">Hi, I&apos;m {site.author}</h1>
       {data.intro ? (
         <div className="lead" dangerouslySetInnerHTML={{ __html: data.intro }} />

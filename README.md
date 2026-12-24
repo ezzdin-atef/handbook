@@ -214,6 +214,16 @@ Everything personal lives in [`site.config.ts`](site.config.ts):
 | `branch` | Branch used in those GitHub links |
 | `notesDir` | Folder the notes are read from (default `notes`) |
 | `social` | Portfolio, GitHub, LinkedIn and X links on Home, About, the sidebar and the header. Remove an entry to hide it everywhere. |
+| `fullName`, `title` | Home page title, share cards and structured data |
+| `googleVerification` | Google Search Console verification tag. Empty = no tag |
+
+---
+
+## SEO
+
+The build writes `sitemap.xml`, `robots.txt`, `feed.xml` (RSS) and `og.png` (share image). Every page has a canonical URL and Open Graph tags; notes also get schema.org article and breadcrumb data. History pages are `noindex`.
+
+A note's search description is its `summary`, else its first paragraph. Write a `summary` and a specific `title` on notes you want found.
 
 ---
 

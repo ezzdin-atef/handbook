@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { site } from "@/site.config";
 import { SocialLinks } from "@/components/SocialLinks";
 
-export const metadata: Metadata = { title: "About" };
+export const metadata: Metadata = pageMetadata({
+  title: "About",
+  description: `About ${site.fullName}, a full-stack developer working in Node.js and Next.js, and how this notebook is organised.`,
+  path: "/about",
+});
 
 const TIPS = [
   { title: "Browse folders", text: "The sidebar mirrors the repo. Each folder has a short intro and a suggested order." },

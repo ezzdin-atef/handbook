@@ -22,6 +22,10 @@ export type Rendered = {
   /** Text of the first H1 if it was the first node (removed from html). */
   h1?: string;
   plainText: string;
+  /** First paragraph, used as the description when there is no summary. */
+  excerpt: string;
+  /** Majority script of the text. */
+  lang: "ar" | "en";
 };
 
 type Options = {
@@ -75,6 +79,7 @@ export async function renderMarkdown(source: string, opts: Options): Promise<Ren
   const links = new Set<string>();
   let h1: string | undefined;
   let plainText = "";
+  let excerpt = "";
 
   const fromDir = path.posix.dirname(opts.relPath.replace(/\\/g, "/"));
 
@@ -85,6 +90,9 @@ export async function renderMarkdown(source: string, opts: Options): Promise<Ren
       tree.children.shift();
     }
     plainText = mdToString(tree);
+    visit(tree, "paragraph", (node) => {
+      excerpt ||= mdToString(node).trim();
+    });
 
     visit(tree, "link", (node) => {
       const url = node.url;
@@ -129,5 +137,8 @@ export async function renderMarkdown(source: string, opts: Options): Promise<Ren
     .use(rehypeStringify)
     .process(source);
 
-  return { html: String(file), headings, links: [...links], h1, plainText };
+  const rtl = plainText.match(RTL_LETTER)?.length ?? 0;
+  const ltr = plainText.match(LTR_LETTER)?.length ?? 0;
+
+  return { html: String(file), headings, links: [...links], h1, plainText, excerpt, lang: rtl > ltr ? "ar" : "en" };
 }

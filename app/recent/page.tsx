@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { site } from "@/site.config";
+import { pageMetadata } from "@/lib/seo";
 import { allChanges, getSite } from "@/lib/content";
 import { RecentFeed } from "@/components/RecentFeed";
 import { EmptyState } from "@/components/EmptyState";
 
-export const metadata: Metadata = { title: "Recently updated" };
+export const metadata: Metadata = pageMetadata({
+  title: "Recently updated",
+  description: `New and edited notes by ${site.fullName}, newest first.`,
+  path: "/recent",
+});
 
 export default async function RecentPage() {
   const data = await getSite();

@@ -4,6 +4,8 @@ import { href } from "@/lib/tree";
 import { Breadcrumb, folderCrumbs } from "../Breadcrumb";
 import { FolderIcon } from "../Icons";
 import { FolderNotes } from "../FolderNotes";
+import { JsonLd } from "../JsonLd";
+import { breadcrumbLd } from "@/lib/seo";
 
 export function FolderView({ folder }: { folder: Folder }) {
   const crumbs = folderCrumbs(folder.slug);
@@ -11,6 +13,7 @@ export function FolderView({ folder }: { folder: Folder }) {
 
   return (
     <main id="content" className="main">
+      <JsonLd data={breadcrumbLd(crumbs, href(folder.slug))} />
       <Breadcrumb items={crumbs} />
       <div className="section-head" style={{ alignItems: "flex-end", marginTop: 14 }}>
         <h1 className="page-title" style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>

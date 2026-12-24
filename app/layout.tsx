@@ -31,8 +31,12 @@ const fontMono = [monoMain, arabicMain, ...monoFallback, "ui-monospace", "monosp
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: site.name, template: `%s · ${site.name}` },
+  title: { default: site.title, template: `%s · ${site.name}` },
   description: site.description,
+  applicationName: site.name,
+  authors: [{ name: site.fullName, url: "/about" }],
+  creator: site.fullName,
+  ...(site.googleVerification ? { verification: { google: site.googleVerification } } : {}),
 };
 
 export const viewport: Viewport = {

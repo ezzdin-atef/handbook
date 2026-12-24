@@ -6,8 +6,14 @@ export const site = {
   logoName: "ezzdinatef",
   logoPath: "notes",
   author: "Ezzdin",
+  /** Used in search results, share cards and structured data. */
+  fullName: "Ezzdin Atef",
+  /** Home page title, as shown in search results. */
+  title: "Ezzdin Atef's Notes: Node.js, Next.js, Rust and Three.js",
+  /** "content" value of the Google Search Console HTML tag. Empty = no tag. */
+  googleVerification: "-C4gX5NqNhbDMT4iQrAY2CpvWdcKyI9dAxLqc-cMVT4", // <meta name="google-site-verification" content="-C4gX5NqNhbDMT4iQrAY2CpvWdcKyI9dAxLqc-cMVT4" />
   url: "https://notes.ezzdinatef.com",
-  description: "Personal notes on things I learn and think about while building.",
+  description: "Ezzdin Atef's notes on Node.js, Next.js, Rust and Three.js: what I learn and think about while building.",
   repo: "https://github.com/ezzdin-atef/handbook",
   branch: "main",
   notesDir: "notes",

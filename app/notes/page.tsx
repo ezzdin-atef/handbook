@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
+import { site } from "@/site.config";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { getSite } from "@/lib/content";
 import { AllNotesTable, type Row } from "@/components/AllNotesTable";
 import { EmptyState } from "@/components/EmptyState";
 
-export const metadata: Metadata = { title: "All notes" };
+export const metadata: Metadata = pageMetadata({
+  title: "All notes",
+  description: `Every note by ${site.fullName}, filterable by folder and tag.`,
+  path: "/notes",
+});
 
 export default async function AllNotesPage() {
   const data = await getSite();

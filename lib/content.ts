@@ -25,6 +25,8 @@ export type Note = {
   backlinks: string[];
   readingMinutes: number;
   plainText: string;
+  excerpt: string;
+  lang: "ar" | "en";
   created: string; // ISO
   updated: string; // ISO
   lastCommit: { short: string; message: string } | null;
@@ -35,7 +37,7 @@ export type Folder = {
   slug: string; // "rust" or "rust/devdock"
   name: string;
   sourcePath: string; // "notes/rust"
-  readme: { html: string; sourcePath: string } | null;
+  readme: { html: string; sourcePath: string; excerpt: string } | null;
   notes: Note[]; // reading order
   folders: Folder[];
   /** Notes in this folder and all subfolders. */
@@ -135,6 +137,8 @@ async function loadNote(relPath: string, folder: string): Promise<Note | null> {
     backlinks: [],
     readingMinutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
     plainText: rendered.plainText,
+    excerpt: rendered.excerpt,
+    lang: rendered.lang,
     created,
     updated,
     lastCommit: history[0] ? { short: history[0].short, message: history[0].message } : null,
@@ -166,7 +170,7 @@ async function loadFolder(relDir: string, all: Note[], folders: Map<string, Fold
       if (/^readme\.md$/i.test(entry.name)) {
         const { content } = matter(fs.readFileSync(path.join(abs, entry.name), "utf8"));
         const r = await renderMarkdown(content, { relPath: rel });
-        readme = { html: r.html, sourcePath: path.posix.join(NOTES_DIR, rel) };
+        readme = { html: r.html, sourcePath: path.posix.join(NOTES_DIR, rel), excerpt: r.excerpt };
       } else {
         const note = await loadNote(rel, slug);
         if (note) notes.push(note);

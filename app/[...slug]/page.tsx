@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { site } from "@/site.config";
 import { getSite } from "@/lib/content";
+import { href } from "@/lib/tree";
+import { clip, pageMetadata } from "@/lib/seo";
 import { FolderView } from "@/components/views/FolderView";
 import { NoteView } from "@/components/views/NoteView";
 import { HistoryView } from "@/components/views/HistoryView";
@@ -41,10 +44,29 @@ async function resolve(segments: string[]) {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const r = await resolve((await params).slug);
-  if ("folder" in r && r.folder) return { title: r.folder.slug };
-  if ("note" in r && r.note) return { title: r.note.title, description: r.note.summary || undefined };
-  if ("history" in r && r.history) return { title: `History of ${r.history.fileName}` };
-  return {};
+  if ("folder" in r && r.folder) {
+    const f = r.folder;
+    const count = `${f.count} ${f.count === 1 ? "note" : "notes"}`;
+    return pageMetadata({
+      title: `${f.slug} notes`,
+      description: clip(f.readme?.excerpt || `${count} on ${f.name} by ${site.fullName}.`),
+      path: href(f.slug),
+    });
+  }
+  if ("note" in r && r.note) {
+    const n = r.note;
+    return pageMetadata({
+      title: n.title,
+      description: clip(n.summary || n.excerpt || `${n.title}, a note by ${site.fullName}.`),
+      path: href(n.slug),
+      article: { published: n.created, modified: n.updated, tags: n.tags, lang: n.lang },
+    });
+  }
+  // Diffs repeat the note's own text, so keep them out of search results.
+  if ("history" in r && r.history) {
+    return { title: `History of ${r.history.fileName}`, robots: { index: false, follow: true } };
+  }
+  return { robots: { index: false } };
 }
 
 export default async function Page({ params }: { params: Promise<Params> }) {

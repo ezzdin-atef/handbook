@@ -3,6 +3,8 @@ import { githubUrl, type Note, type Site } from "@/lib/content";
 import { formatDate, href } from "@/lib/tree";
 import { Breadcrumb, folderCrumbs } from "../Breadcrumb";
 import { Toc } from "../Toc";
+import { JsonLd } from "../JsonLd";
+import { absolute, breadcrumbLd, clip, person } from "@/lib/seo";
 
 function LinkedFrom({ note, site }: { note: Note; site: Site }) {
   const sources = note.backlinks.map((s) => site.bySlug.get(s)).filter((n): n is Note => !!n);
@@ -46,10 +48,28 @@ export function NoteView({ note, site }: { note: Note; site: Site }) {
   const crumbs = [...folderCrumbs(note.folder), { label: note.slug.split("/").pop()! }];
   const edit = githubUrl("edit", note.sourcePath);
   const hasExtra = note.backlinks.length > 0 || note.tags.length > 0;
+  const url = absolute(href(note.slug));
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: note.title,
+    description: clip(note.summary || note.excerpt) || undefined,
+    url,
+    mainEntityOfPage: url,
+    image: absolute("/og.png"),
+    datePublished: note.created,
+    dateModified: note.updated,
+    inLanguage: note.lang,
+    keywords: note.tags.length ? note.tags.join(", ") : undefined,
+    author: person,
+    publisher: person,
+  };
 
   return (
     <>
       <main id="content" className="main main--note">
+        <JsonLd data={articleLd} />
+        <JsonLd data={breadcrumbLd(crumbs, href(note.slug))} />
         <article className="article">
           <Breadcrumb items={crumbs} />
           <h1 className="note-title">{note.title}</h1>
@@ -74,7 +94,7 @@ export function NoteView({ note, site }: { note: Note; site: Site }) {
             </details>
           )}
 
-          <div className="prose" dangerouslySetInnerHTML={{ __html: note.html }} />
+          <div className="prose" lang={note.lang} dangerouslySetInnerHTML={{ __html: note.html }} />
 
           {hasExtra && (
             <div className="inline-extra">
